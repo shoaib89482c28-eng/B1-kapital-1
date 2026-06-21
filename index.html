@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kapitel 1 – Gute Reise! Vocab</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; background: #0f1923; color: #e8dcc8; font-family: 'Segoe UI', sans-serif; }
+.header { background: linear-gradient(135deg, #1a6b4a 0%, #0d4a35 100%); padding: 24px 20px 20px; text-align: center; border-bottom: 2px solid #2d9b6b; }
+.header .subtitle { font-size: 13px; letter-spacing: 3px; color: #2d9b6b; margin-bottom: 6px; text-transform: uppercase; }
+.header h1 { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.header .desc { font-size: 13px; color: #a8d5bc; }
+.search-wrap { padding: 16px 16px 8px; }
+.search-wrap input { width: 100%; background: #1c2d3a; border: 1px solid #2d9b6b; color: #e8dcc8; border-radius: 10px; padding: 10px 14px; font-size: 14px; outline: none; }
+.search-wrap input::placeholder { color: #556; }
+.content { padding: 8px 16px 32px; }
+.section-btn { width: 100%; background: #1c2d3a; border: 1px solid #2a3d4d; color: #e8dcc8; border-radius: 10px; padding: 12px 16px; text-align: left; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.section-btn.open { background: #1a6b4a; border-color: #2d9b6b; }
+.section-btn .count { color: #2d9b6b; font-size: 13px; }
+.word-card { background: #1c2d3a; border: 1px solid #2a3d4d; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s; }
+.word-card.open { border-color: #2d9b6b; }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.word-text { font-size: 17px; font-weight: 700; color: #7dd8a8; }
+.tap-hint { font-size: 11px; color: #888; margin-left: 8px; }
+.pron { font-size: 13px; color: #a8d5bc; background: #0f2a1e; border-radius: 6px; padding: 2px 8px; }
+.card-body { margin-top: 10px; border-top: 1px solid #2a3d4d; padding-top: 10px; display: none; }
+.card-body.show { display: block; }
+.meaning-row { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+.badge-en { font-size: 11px; color: #2d9b6b; background: #0d2e1e; border-radius: 4px; padding: 2px 6px; flex-shrink: 0; }
+.badge-ur { font-size: 11px; color: #f0a040; background: #2e1e0d; border-radius: 4px; padding: 2px 6px; flex-shrink: 0; }
+.meaning-en { font-size: 14px; color: #e8dcc8; }
+.meaning-ur { font-size: 14px; color: #f0d090; font-style: italic; }
+.no-result { color: #888; padding: 16px; text-align: center; }
+.section-wrap { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="subtitle">Netzwerk Neu B1</div>
+  <h1>📖 Kapitel 1 – Gute Reise!</h1>
+  <div class="desc">German Word · Pronunciation · English · Roman Urdu</div>
+</div>
+
+<div class="search-wrap">
+  <input type="text" id="searchBox" placeholder="🔍 Search karo... (word, English ya Urdu)" oninput="doSearch()">
+</div>
+
+<div class="content" id="mainContent"></div>
+
+<script>
+const vocab = [
+  { word:"faulenzen", pron:"FOW-len-tsen", eng:"to lounge around", urdu:"aaraam karna / aalas karna", sec:0 },
+  { word:"giftig", pron:"GIF-tikh", eng:"poisonous", urdu:"zaharila", sec:0 },
+  { word:"der Himmel", pron:"der HIM-el", eng:"sky", urdu:"aasman", sec:0 },
+  { word:"im Freien", pron:"im FRY-en", eng:"outdoors", urdu:"khule mein / bahar", sec:0 },
+  { word:"das Insekt", pron:"das in-ZEKT", eng:"insect", urdu:"kida / haashara", sec:0 },
+  { word:"das Netz", pron:"das NETS", eng:"net", urdu:"jaal", sec:0 },
+  { word:"der Pilz", pron:"der PILTS", eng:"mushroom", urdu:"khumb / fungus", sec:0 },
+  { word:"der Schutz", pron:"der SHOOTS", eng:"protection", urdu:"hifazat / bachao", sec:0 },
+  { word:"zelten", pron:"TSEL-ten", eng:"to camp", urdu:"khaima lagana / camping karna", sec:0 },
+  { word:"angenehm", pron:"AN-ge-naym", eng:"pleasant", urdu:"khushgawar / achha", sec:1 },
+  { word:"die Aussicht", pron:"dee OWS-zikht", eng:"view", urdu:"manzar / nazar", sec:1 },
+  { word:"dabei sein", pron:"dah-BY zyne", eng:"to be there / included", urdu:"shamil hona / saath hona", sec:1 },
+  { word:"drüben", pron:"DROO-ben", eng:"over there", urdu:"us taraf / udhar", sec:1 },
+  { word:"das Erlebnis", pron:"das er-LAYP-nis", eng:"experience", urdu:"tajruba / anubhav", sec:1 },
+  { word:"der Genuss", pron:"der ge-NOOS", eng:"treat / enjoyment", urdu:"lazzat / maza", sec:1 },
+  { word:"herrlich", pron:"HEHR-likh", eng:"glorious", urdu:"shaandar / azeeb sundar", sec:1 },
+  { word:"die Küste", pron:"dee KOOS-te", eng:"coast", urdu:"sahil / kinara", sec:1 },
+  { word:"reif", pron:"RYFE", eng:"ripe", urdu:"paka hua", sec:1 },
+  { word:"der Sand", pron:"der ZANT", eng:"sand", urdu:"ret / balu", sec:1 },
+  { word:"die Traube", pron:"dee TROW-be", eng:"grape", urdu:"angoor", sec:1 },
+  { word:"der Urlaubsgruß", pron:"der OOR-lowps-groos", eng:"greetings from abroad", urdu:"safar se salaam", sec:1 },
+  { word:"derselbe", pron:"der-ZEL-be", eng:"the same", urdu:"wohi / wahi wala", sec:2 },
+  { word:"die Entfernung", pron:"dee ent-FEHR-nung", eng:"distance", urdu:"doori / faasla", sec:2 },
+  { word:"das Ferienhaus", pron:"das FEHR-ee-en-howss", eng:"holiday home", urdu:"chutti ka ghar", sec:2 },
+  { word:"gründlich", pron:"GROOND-likh", eng:"thorough", urdu:"poori tarah se / itminan se", sec:2 },
+  { word:"rechtzeitig", pron:"REKHT-tsy-tikh", eng:"on time", urdu:"waqt par / theek waqt pe", sec:2 },
+  { word:"schick", pron:"SHIK", eng:"fancy / stylish", urdu:"shekhi / fashionable", sec:2 },
+  { word:"der Typ", pron:"der TOOP", eng:"type / guy", urdu:"qisam / aadmi", sec:2 },
+  { word:"der Urlaubstyp", pron:"der OOR-lowps-toop", eng:"holiday type", urdu:"chutti ki qisam", sec:2 },
+  { word:"das Urlaubsziel", pron:"das OOR-lowps-tseel", eng:"holiday destination", urdu:"chutti ki manzil", sec:2 },
+  { word:"der Chat", pron:"der CHYET", eng:"chat", urdu:"baat cheet / chat", sec:3 },
+  { word:"erholen (sich)", pron:"er-HOH-len", eng:"to relax", urdu:"aaram karna / sukoon lena", sec:3 },
+  { word:"der Kompromiss", pron:"der kom-pro-MIS", eng:"compromise", urdu:"samjhauta", sec:3 },
+  { word:"meinetwegen", pron:"MY-ne-tvay-gen", eng:"fine with me", urdu:"mujhe koi aetraz nahi / theek hai", sec:3 },
+  { word:"die Urlaubsplanung", pron:"dee OOR-lowps-plah-nung", eng:"holiday planning", urdu:"chutti ki tayari", sec:3 },
+  { word:"wieso", pron:"vee-ZOH", eng:"why", urdu:"kyun / kis liye", sec:3 },
+  { word:"entspannend", pron:"ent-SHPAN-end", eng:"relaxing", urdu:"sukoon dene wala", sec:4 },
+  { word:"erfahren", pron:"er-FAH-ren", eng:"to learn / find out", urdu:"pata chalna / maloom karna", sec:4 },
+  { word:"die Schifffahrt", pron:"dee SHIF-fahrt", eng:"boat trip", urdu:"kashti ka safar", sec:5 },
+  { word:"das Wellnesshotel", pron:"das VEL-nes-hoh-tel", eng:"spa hotel", urdu:"spa hotel", sec:5 },
+  { word:"ca. (circa)", pron:"TSIR-ka", eng:"approximately", urdu:"takreeban / lagbhag", sec:6 },
+  { word:"enthalten sein", pron:"ent-HAL-ten zyne", eng:"to be included", urdu:"shamil hona", sec:6 },
+  { word:"die Fahrtzeit", pron:"dee FAHRT-tsyte", eng:"travel time", urdu:"safar ka waqt", sec:6 },
+  { word:"das Gästehaus", pron:"das GES-te-howss", eng:"guest house", urdu:"mehmaan khana", sec:6 },
+  { word:"die Halbpension", pron:"dee HALP-pen-zyohn", eng:"half board", urdu:"adha khana shamil", sec:6 },
+  { word:"höchstens", pron:"HOKH-stens", eng:"at the most", urdu:"zyaada se zyaada", sec:6 },
+  { word:"der Skibus", pron:"der SHEE-boos", eng:"ski bus", urdu:"ski bus", sec:6 },
+  { word:"das Skigebiet", pron:"das SHEE-ge-beet", eng:"ski resort", urdu:"ski resort / ski jagah", sec:6 },
+  { word:"der Skilift", pron:"der SHEE-lift", eng:"ski lift", urdu:"ski lift", sec:6 },
+  { word:"die Vollpension", pron:"dee FOL-pen-zyohn", eng:"full board", urdu:"poora khana shamil", sec:6 },
+  { word:"der Winterurlaub", pron:"der VIN-ter-oor-lowp", eng:"winter holiday", urdu:"sardiyon ki chutti", sec:6 },
+  { word:"die Badewanne", pron:"dee BAH-de-van-ne", eng:"bathtub", urdu:"nahaane ka tub", sec:7 },
+  { word:"das Boot", pron:"das BOHT", eng:"boat", urdu:"kashti / naav", sec:7 },
+  { word:"der Einfall", pron:"der INE-fal", eng:"idea", urdu:"khayal / idea", sec:7 },
+  { word:"enttäuscht", pron:"ent-TOYSHT", eng:"disappointed", urdu:"nirash / dil tuta", sec:7 },
+  { word:"jedenfalls", pron:"YAY-den-fals", eng:"in any case", urdu:"bhar hal / khair", sec:7 },
+  { word:"obwohl", pron:"op-VOHL", eng:"although / even though", urdu:"halanke / agarchay", sec:7 },
+  { word:"offenbar", pron:"OF-fen-bar", eng:"obvious", urdu:"zahir / wazeh", sec:7 },
+  { word:"solche", pron:"ZOL-khe", eng:"such", urdu:"aisi / aisa / aise", sec:7 },
+  { word:"spazieren", pron:"shpa-TSEER-en", eng:"to go for a walk", urdu:"tehalna / walk karna", sec:7 },
+  { word:"die Stadtatmosphäre", pron:"dee SHTADT-at-mos-feh-re", eng:"city atmosphere", urdu:"sheher ka mahaul", sec:7 },
+  { word:"die Strandpromenade", pron:"dee SHTRANT-pro-me-nah-de", eng:"beach promenade", urdu:"samundar kinare ki sadak", sec:7 },
+  { word:"weg sein", pron:"VEK zyne", eng:"to be gone", urdu:"chale jaana / ghaib hona", sec:7 },
+  { word:"der Strandurlaub", pron:"der SHTRANT-oor-lowp", eng:"holiday at the beach", urdu:"samundar kinare ki chutti", sec:8 },
+  { word:"das Abenteuer", pron:"das ah-ben-TOY-er", eng:"adventure", urdu:"adventure / kaarnama", sec:8 },
+  { word:"aufbauen", pron:"OWF-bow-en", eng:"to build", urdu:"banana / khada karna", sec:8 },
+  { word:"brennen", pron:"BREN-nen", eng:"to burn", urdu:"jalna", sec:8 },
+  { word:"der Eimer", pron:"der EYE-mer", eng:"bucket / spout", urdu:"baalti", sec:8 },
+  { word:"der Kofferraum", pron:"der KOF-fer-rowm", eng:"car boot", urdu:"gaari ki dickey", sec:8 },
+  { word:"mehrfach", pron:"MAYR-fakh", eng:"repeatedly", urdu:"baar baar / kai dafa", sec:8 },
+  { word:"schiefgehen", pron:"SHEEF-gay-en", eng:"to go wrong", urdu:"galat hona / bigad jaana", sec:8 },
+  { word:"tragen", pron:"TRAH-gen", eng:"to carry", urdu:"uthana / le jaana", sec:8 },
+  { word:"verzweifelt", pron:"fer-TSVY-felt", eng:"desperate", urdu:"pareshan / bechain", sec:8 },
+  { word:"die Wiese", pron:"dee VEE-ze", eng:"meadow", urdu:"ghaas ka maidan", sec:8 },
+  { word:"das Zeug", pron:"das TSOYG", eng:"stuff", urdu:"saamaan / cheezein", sec:8 },
+  { word:"fest machen", pron:"FEST makh-en", eng:"to fasten", urdu:"baandhna / pakka karna", sec:9 },
+  { word:"die Perspektive", pron:"dee pers-pek-TEE-ve", eng:"perspective", urdu:"nazar / andaz", sec:9 },
+  { word:"diktieren", pron:"dik-TEER-en", eng:"to dictate", urdu:"imla bolna / dictate karna", sec:9 },
+  { word:"der ICE", pron:"ee-tsey-EH", eng:"ICE high-speed train", urdu:"tez raftar train", sec:10 },
+  { word:"die Zugnummer", pron:"dee TSOOK-num-er", eng:"train number", urdu:"train ka number", sec:10 },
+  { word:"die Bushaltestelle", pron:"dee BOOS-hal-te-shtel-le", eng:"bus stop", urdu:"bus ka adda", sec:11 },
+  { word:"das Gepäckband", pron:"das ge-PEK-bant", eng:"baggage conveyor belt", urdu:"saamaan ki belt", sec:11 },
+  { word:"der Tiergarten", pron:"der TEER-gar-ten", eng:"zoo", urdu:"chiriyaghar", sec:11 },
+  { word:"der Hauptbahnhof", pron:"der HOWPT-bahn-hohf", eng:"central station", urdu:"markazi railway station", sec:11 },
+  { word:"die Alm", pron:"dee ALM", eng:"alpine pasture", urdu:"pahadi charaagah", sec:12 },
+  { word:"begeistert", pron:"be-GY-stert", eng:"enthusiastic", urdu:"josh mein / utasah mein", sec:12 },
+  { word:"beinahe", pron:"BY-nah-e", eng:"almost", urdu:"qariban / lagbhag", sec:12 },
+  { word:"eher", pron:"AY-er", eng:"rather", urdu:"zyaada / balke", sec:12 },
+  { word:"die Einsamkeit", pron:"dee INE-zam-kyte", eng:"solitude", urdu:"tanhaayi / akela pan", sec:12 },
+  { word:"der Empfang", pron:"der em-PFANG", eng:"reception (signal)", urdu:"signal / istaqbaal", sec:12 },
+  { word:"entschließen (sich)", pron:"ent-SHLEE-sen", eng:"to decide", urdu:"faisla karna", sec:12 },
+  { word:"erkälten (sich)", pron:"er-KEL-ten", eng:"to have a cold", urdu:"zukaam hona", sec:12 },
+  { word:"falls", pron:"FALS", eng:"in case / if", urdu:"agar / iss soorat mein", sec:12 },
+  { word:"das Gebirge", pron:"das ge-BIR-ge", eng:"mountain range", urdu:"pahadsilsila", sec:12 },
+  { word:"gegen", pron:"GAY-gen", eng:"around (time)", urdu:"lagbhag / kareeb", sec:12 },
+  { word:"heimfahren", pron:"HYME-fah-ren", eng:"to go home", urdu:"ghar jaana", sec:12 },
+  { word:"das Heimweh", pron:"das HYME-vay", eng:"homesickness", urdu:"ghar ki yaad / judaayi", sec:12 },
+  { word:"hierher", pron:"HEER-hayr", eng:"here (to here)", urdu:"idhar / yahan", sec:12 },
+  { word:"die Hütte", pron:"dee HOO-te", eng:"hut / lodge", urdu:"jhopdi / chalet", sec:12 },
+  { word:"die Käserei", pron:"dee KAY-ze-rye", eng:"cheese factory", urdu:"paneer bananay ki jagah", sec:12 },
+  { word:"melken", pron:"MEL-ken", eng:"to milk", urdu:"doodh duhna", sec:12 },
+  { word:"momentan", pron:"mo-men-TAHN", eng:"at the moment", urdu:"abhi filhaal", sec:12 },
+  { word:"die Neuigkeit", pron:"dee NOY-ikh-kyte", eng:"news", urdu:"khabar / nai baat", sec:12 },
+  { word:"der Rückblick", pron:"der ROOK-blik", eng:"review / look back", urdu:"peeche murnaa / jaiza", sec:12 },
+  { word:"der Sonnenaufgang", pron:"der ZON-nen-owf-gang", eng:"sunrise", urdu:"suraj nikalna / tulu e aftab", sec:12 },
+  { word:"der Terminkalender", pron:"der ter-MEEN-ka-len-der", eng:"diary / schedule", urdu:"diary / schedule kitaab", sec:12 },
+  { word:"vorbei sein", pron:"for-BY zyne", eng:"to be over", urdu:"khatam hona / guzar jaana", sec:12 },
+  { word:"der Zeitpunkt", pron:"der TSYTE-poonkt", eng:"point in time", urdu:"waqt / lamha", sec:12 },
+  { word:"der Almaufenthalt", pron:"der ALM-owf-ent-halt", eng:"visit to an alp", urdu:"pahad par qiyaam", sec:13 },
+  { word:"mitarbeiten", pron:"MIT-ar-by-ten", eng:"to assist / work together", urdu:"mil kar kaam karna", sec:13 },
+  { word:"der Ferienclub", pron:"der FEHR-ee-en-kloop", eng:"holiday club", urdu:"chutti ka club", sec:13 },
+  { word:"der Olivenbaum", pron:"der oh-LEE-ven-bowm", eng:"olive tree", urdu:"zaitoon ka darakht", sec:13 },
+  { word:"die Weihnachtsferien", pron:"dee VY-nakhts-fehr-ee-en", eng:"Christmas holidays", urdu:"Christmas ki chuttiyan", sec:13 },
+  { word:"die Abneigung", pron:"dee AB-ny-goong", eng:"dislike", urdu:"nafrat / napasandeedgi", sec:14 },
+  { word:"der Kausalsatz", pron:"der kow-ZAHL-zats", eng:"causal clause (weil/da)", urdu:"sabab wala jumla", sec:14 },
+  { word:"der Konzessivsatz", pron:"der kon-tses-SEEF-zats", eng:"concessive clause (obwohl)", urdu:"istithna wala jumla", sec:14 },
+];
+
+const sections = [
+  "1a ÜB – Camping im Freien",
+  "2 – Urlaub am Meer",
+  "3b – Urlaubstypen",
+  "4a – Urlaubsplanung",
+  "5a/5c – Verben",
+  "Im Reisebüro – 6a",
+  "7 – Hotel & Angebote",
+  "8b – Reiseziele in Deutschland",
+  "8c / 9a – Abenteuer Urlaub",
+  "9c / 10c – Sonstiges",
+  "11a – Unterwegs: Ohren auf!",
+  "11b / 12b / 12c – Verkehr",
+  "13a – Urlaub oder Arbeit?",
+  "13b / 13c – Almurlaub",
+  "k&k – Grammatik",
+];
+
+let openSections = {};
+
+function render() {
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const content = document.getElementById('mainContent');
+
+  if (q) {
+    const results = vocab.filter(v =>
+      v.word.toLowerCase().includes(q) ||
+      v.eng.toLowerCase().includes(q) ||
+      v.urdu.toLowerCase().includes(q)
+    );
+    if (results.length === 0) {
+      content.innerHTML = '<div class="no-result">Koi nateeja nahi mila.</div>';
+    } else {
+      content.innerHTML = results.map((v, i) => wordCardHTML(v, 'sr' + i)).join('');
+    }
+    return;
+  }
+
+  let html = '';
+  sections.forEach((sec, si) => {
+    const words = vocab.filter(v => v.sec === si);
+    const isOpen = openSections[si];
+    html += `<div class="section-wrap">
+      <button class="section-btn ${isOpen ? 'open' : ''}" onclick="toggleSec(${si})">
+        <span>${sec}</span>
+        <span class="count">${words.length} words ${isOpen ? '▲' : '▼'}</span>
+      </button>`;
+    if (isOpen) {
+      html += words.map((v, i) => wordCardHTML(v, 's' + si + 'w' + i)).join('');
+    }
+    html += '</div>';
+  });
+  content.innerHTML = html;
+}
+
+function wordCardHTML(v, id) {
+  return `<div class="word-card" id="card_${id}" onclick="toggleCard('${id}')">
+    <div class="card-top">
+      <div><span class="word-text">${v.word}</span><span class="tap-hint">tap karo</span></div>
+      <span class="pron">/${v.pron}/</span>
+    </div>
+    <div class="card-body" id="body_${id}">
+      <div class="meaning-row"><span class="badge-en">EN</span><span class="meaning-en">${v.eng}</span></div>
+      <div class="meaning-row"><span class="badge-ur">UR</span><span class="meaning-ur">${v.urdu}</span></div>
+    </div>
+  </div>`;
+}
+
+function toggleSec(si) {
+  openSections[si] = !openSections[si];
+  render();
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card_' + id);
+  const body = document.getElementById('body_' + id);
+  card.classList.toggle('open');
+  body.classList.toggle('show');
+}
+
+function doSearch() { render(); }
+
+render();
+</script>
+</body>
+</html>
